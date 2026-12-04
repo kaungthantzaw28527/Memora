@@ -1,0 +1,1 @@
+package com.flashcard.api.dto; import jakarta.validation.constraints.*; public record FlashcardRequest(@NotBlank @Size(max=10000) String frontText,@NotBlank @Size(max=10000) String backText,@Min(0) Integer position) {}

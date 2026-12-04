@@ -1,0 +1,29 @@
+package com.flashcard.api.servicelmpl;
+import com.flashcard.api.service.DeckService;
+import com.flashcard.api.dto.*;import com.flashcard.api.entity.*;import com.flashcard.api.enums.*;import com.flashcard.api.util.ApiException;import com.flashcard.api.repository.*;import com.flashcard.api.service.CurrentUserService;import lombok.RequiredArgsConstructor;import org.springframework.data.domain.*;import org.springframework.stereotype.Service;import org.springframework.transaction.annotation.Transactional;import java.time.LocalDateTime;import java.util.*;
+@Service @RequiredArgsConstructor public class DeckServiceImpl implements DeckService {private final DeckRepository decks;private final CategoryRepository categories;private final LanguageRepository languages;private final FlashcardRepository cards;private final RatingRepository ratings;private final CurrentUserService current;
+private Deck get(Long id){return decks.findById(id).orElseThrow(()->ApiException.notFound("Deck not found"));}private void access(Deck d,User u){if(d.getStatus()==DeckStatus.DELETED||d.getStatus()==DeckStatus.HIDDEN&&u.getRole()!=UserRole.ADMIN&& !d.getUser().getId().equals(u.getId())||d.getVisibility()==Visibility.PRIVATE&&u.getRole()!=UserRole.ADMIN&&!d.getUser().getId().equals(u.getId()))throw ApiException.notFound("Deck not found");}private void owner(Deck d,User u){if(!d.getUser().getId().equals(u.getId())&&u.getRole()!=UserRole.ADMIN)throw ApiException.forbidden("Only the deck owner or an admin can modify this deck");}
+private DeckResponse map(Deck d){Double avg=ratings.averageForDeck(d.getId());return new DeckResponse(d.getId(),d.getTitle(),d.getDescription(),d.getVisibility().name(),d.getStatus().name(),d.getUser().getId(),d.getUser().getUsername(),d.getCategory().getId(),d.getCategory().getName(),d.getSourceLanguage().getId(),d.getSourceLanguage().getName(),d.getTargetLanguage().getId(),d.getTargetLanguage().getName(),cards.countByDeckId(d.getId()),avg==null?0.0:avg,ratings.countByDeckId(d.getId()),d.getCreatedAt(),d.getUpdatedAt());}
+@Transactional @Override
+public DeckResponse create(DeckRequest r){User u=current.get();Deck d=new Deck();d.setTitle(r.title().trim());d.setDescription(r.description());d.setVisibility(parseVisibility(r.visibility()));d.setStatus(DeckStatus.DRAFT);d.setUser(u);d.setCategory(categories.findById(r.categoryId()).orElseThrow(()->ApiException.notFound("Category not found")));d.setSourceLanguage(languages.findById(r.sourceLanguageId()).orElseThrow(()->ApiException.notFound("Source language not found")));d.setTargetLanguage(languages.findById(r.targetLanguageId()).orElseThrow(()->ApiException.notFound("Target language not found")));return map(decks.save(d));}
+private Visibility parseVisibility(String v){try{return Visibility.valueOf(v.toUpperCase());}catch(Exception e){throw ApiException.badRequest("Visibility must be PUBLIC or PRIVATE");}}
+@Transactional @Override
+public DeckResponse update(Long id,DeckRequest r){Deck d=get(id);owner(d,current.get());d.setTitle(r.title().trim());d.setDescription(r.description());d.setVisibility(parseVisibility(r.visibility()));d.setCategory(categories.findById(r.categoryId()).orElseThrow(()->ApiException.notFound("Category not found")));d.setSourceLanguage(languages.findById(r.sourceLanguageId()).orElseThrow(()->ApiException.notFound("Source language not found")));d.setTargetLanguage(languages.findById(r.targetLanguageId()).orElseThrow(()->ApiException.notFound("Target language not found")));return map(d);}
+@Transactional @Override
+public void delete(Long id){Deck d=get(id);owner(d,current.get());d.setStatus(DeckStatus.DELETED);}
+@Transactional @Override
+public DeckResponse publish(Long id){Deck d=get(id);User actor=current.get();owner(d,actor);if(d.getStatus()==DeckStatus.HIDDEN&&actor.getRole()!=UserRole.ADMIN)throw ApiException.forbidden("Only an admin can restore a moderated deck");if(cards.countByDeckId(id)==0)throw ApiException.badRequest("Add at least one flashcard before publishing");d.setStatus(DeckStatus.PUBLISHED);d.setPublishedAt(LocalDateTime.now());return map(d);}
+@Transactional(readOnly=true) @Override
+public DeckResponse detail(Long id){Deck d=get(id);User u=currentOrNull();if(d.getStatus()!=DeckStatus.PUBLISHED&& (u==null||(!d.getUser().getId().equals(u.getId())&&u.getRole()!=UserRole.ADMIN)))throw ApiException.notFound("Deck not found");if(d.getVisibility()==Visibility.PRIVATE&&(u==null||(!d.getUser().getId().equals(u.getId())&&u.getRole()!=UserRole.ADMIN)))throw ApiException.notFound("Deck not found");if(d.getStatus()==DeckStatus.HIDDEN&&(u==null||u.getRole()!=UserRole.ADMIN&&!d.getUser().getId().equals(u.getId())))throw ApiException.notFound("Deck not found");return map(d);}
+private User currentOrNull(){try{return current.get();}catch(Exception e){return null;}}
+@Transactional(readOnly=true) @Override
+public Page<DeckResponse> explore(String q,Long category,Long source,Long target,int page,int size){
+    Pageable pageable=PageRequest.of(Math.max(page,0),Math.min(Math.max(size,1),50),Sort.by("publishedAt").descending());
+    String query=(q==null||q.isBlank())?null:q.trim();
+    return decks.searchPublicDecks(Visibility.PUBLIC,DeckStatus.PUBLISHED,query,category,source,target,pageable).map(this::map);
+}
+@Transactional(readOnly=true) @Override
+public List<DeckResponse> mine(){User u=current.get();return decks.findByUserIdAndStatusNotOrderByUpdatedAtDesc(u.getId(),DeckStatus.DELETED).stream().map(this::map).toList();}
+@Transactional @Override
+public void moderate(Long id,String status){Deck d=get(id);try{DeckStatus s=DeckStatus.valueOf(status.toUpperCase());if(s==DeckStatus.DRAFT||s==DeckStatus.DELETED)throw new IllegalArgumentException();d.setStatus(s);}catch(Exception e){throw ApiException.badRequest("Admin status must be PUBLISHED or HIDDEN");}}
+}

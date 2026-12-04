@@ -1,7 +1,3 @@
 package com.flashcard.api.enums;
 
-public enum UserStatus {
-    ACTIVE,
-    INACTIVE,
-    BANNED
-}
+public enum UserStatus { PENDING_VERIFICATION, ACTIVE, INACTIVE, BANNED }

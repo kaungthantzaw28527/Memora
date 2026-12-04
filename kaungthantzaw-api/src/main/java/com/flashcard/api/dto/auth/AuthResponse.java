@@ -1,0 +1,1 @@
+package com.flashcard.api.dto.auth; public record AuthResponse(String accessToken,String tokenType,long expiresIn,UserSummary user){public record UserSummary(Long id,String username,String email,String role,boolean emailVerified){}}

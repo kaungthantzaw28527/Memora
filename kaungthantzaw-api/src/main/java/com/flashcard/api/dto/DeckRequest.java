@@ -1,0 +1,1 @@
+package com.flashcard.api.dto; import jakarta.validation.constraints.*; public record DeckRequest(@NotBlank @Size(max=150) String title,@Size(max=5000) String description,@NotNull Long categoryId,@NotNull Long sourceLanguageId,@NotNull Long targetLanguageId,@NotBlank String visibility) {}

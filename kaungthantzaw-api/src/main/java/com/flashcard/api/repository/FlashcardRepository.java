@@ -1,15 +1,1 @@
-package com.flashcard.api.repository;
-
-import java.util.List;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
-import com.flashcard.api.entity.Flashcard;
-
-@Repository
-public interface FlashcardRepository extends JpaRepository<Flashcard, Long> {
-
-    List<Flashcard> findByDeck_Id(Long deckId);
-
-    long countByDeck_Id(Long deckId);
-}
+package com.flashcard.api.repository; import com.flashcard.api.entity.Flashcard; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface FlashcardRepository extends JpaRepository<Flashcard,Long>{ List<Flashcard> findByDeckIdOrderByPositionAsc(Long deckId); long countByDeckId(Long deckId); Optional<Flashcard> findByIdAndDeckId(Long id,Long deckId); void deleteByDeckId(Long deckId); }

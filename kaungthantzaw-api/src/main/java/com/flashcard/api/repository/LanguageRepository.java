@@ -1,0 +1,1 @@
+package com.flashcard.api.repository; import com.flashcard.api.entity.Language; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface LanguageRepository extends JpaRepository<Language,Long>{ List<Language> findByActiveTrueOrderByNameAsc(); Optional<Language> findByCodeIgnoreCase(String code); }

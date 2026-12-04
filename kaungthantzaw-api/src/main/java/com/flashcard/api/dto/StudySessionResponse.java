@@ -1,0 +1,1 @@
+package com.flashcard.api.dto; import java.math.BigDecimal; import java.time.LocalDateTime; public record StudySessionResponse(Long id,Long deckId,String deckTitle,String status,Integer totalQuestions,Integer correctAnswers,Integer wrongAnswers,BigDecimal score,LocalDateTime startedAt,LocalDateTime completedAt) {}

@@ -1,7 +1,3 @@
 package com.flashcard.api.enums;
 
-public enum SessionStatus {
-    IN_PROGRESS,
-    COMPLETED,
-    CANCELLED
-}
+public enum SessionStatus { IN_PROGRESS, COMPLETED, CANCELLED }
