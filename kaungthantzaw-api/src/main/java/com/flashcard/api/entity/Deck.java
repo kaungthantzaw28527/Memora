@@ -1,4 +1,3 @@
-
 package com.flashcard.api.entity;
 
 import java.time.LocalDateTime;
@@ -38,11 +37,23 @@ public class Deck {
     private String visibility = "PRIVATE";
 
     @Column(nullable = false, length = 20)
-    private String status = "ACTIVE";
+    private String status = "DRAFT";
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = false)
+    private Category category;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "source_language_id", nullable = false)
+    private Language sourceLanguage;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "target_language_id", nullable = false)
+    private Language targetLanguage;
 
     private LocalDateTime createdAt;
 
@@ -50,8 +61,9 @@ public class Deck {
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
     }
 
     @PreUpdate

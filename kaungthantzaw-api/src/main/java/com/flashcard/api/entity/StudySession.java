@@ -1,6 +1,6 @@
-
 package com.flashcard.api.entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
@@ -45,12 +45,13 @@ public class StudySession {
     @Column(nullable = false)
     private Integer wrongAnswers = 0;
 
-    private Double score;
+    @Column(precision = 5, scale = 2)
+    private BigDecimal score;
 
     private Integer timeTakenSeconds;
 
-    @Column(length = 20)
-    private String status = "COMPLETED";
+    @Column(nullable = false, length = 20)
+    private String status = "IN_PROGRESS";
 
     private LocalDateTime startedAt;
 
@@ -62,11 +63,13 @@ public class StudySession {
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
+
+        createdAt = now;
+        updatedAt = now;
 
         if (startedAt == null) {
-            startedAt = LocalDateTime.now();
+            startedAt = now;
         }
     }
 

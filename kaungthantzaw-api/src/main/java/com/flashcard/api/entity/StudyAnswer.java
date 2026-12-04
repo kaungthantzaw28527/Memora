@@ -1,4 +1,3 @@
-
 package com.flashcard.api.entity;
 
 import java.time.LocalDateTime;
@@ -45,6 +44,8 @@ public class StudyAnswer {
 
     @PrePersist
     protected void onCreate() {
-        answeredAt = LocalDateTime.now();
+        if (answeredAt == null) {
+            answeredAt = LocalDateTime.now();
+        }
     }
 }

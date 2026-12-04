@@ -1,4 +1,3 @@
-
 package com.flashcard.api.entity;
 
 import java.time.LocalDateTime;
@@ -22,6 +21,7 @@ import lombok.Setter;
     name = "user_joined_decks",
     uniqueConstraints = {
         @UniqueConstraint(
+            name = "uk_user_joined_deck",
             columnNames = {"user_id", "deck_id"}
         )
     }

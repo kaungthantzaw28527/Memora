@@ -1,4 +1,3 @@
-
 package com.flashcard.api.entity;
 
 import java.time.LocalDateTime;
@@ -31,8 +30,8 @@ public class User {
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
-    @Column(nullable = false)
-    private String password;
+    @Column(nullable = false, length = 255)
+    private String passwordHash;
 
     @Column(nullable = false, length = 20)
     private String role = "USER";
@@ -46,8 +45,9 @@ public class User {
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
     }
 
     @PreUpdate

@@ -1,4 +1,3 @@
-
 package com.flashcard.api.entity;
 
 import java.time.LocalDateTime;
@@ -24,6 +23,7 @@ import lombok.Setter;
     name = "ratings",
     uniqueConstraints = {
         @UniqueConstraint(
+            name = "uk_user_deck_rating",
             columnNames = {"user_id", "deck_id"}
         )
     }
@@ -56,8 +56,9 @@ public class Rating {
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
     }
 
     @PreUpdate

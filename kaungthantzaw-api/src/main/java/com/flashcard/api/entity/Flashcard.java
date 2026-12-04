@@ -1,4 +1,3 @@
-
 package com.flashcard.api.entity;
 
 import java.time.LocalDateTime;
@@ -29,13 +28,16 @@ public class Flashcard {
     private Long id;
 
     @Column(nullable = false, columnDefinition = "TEXT")
-    private String question;
+    private String frontText;
 
     @Column(nullable = false, columnDefinition = "TEXT")
-    private String answer;
+    private String backText;
 
     @Column(columnDefinition = "TEXT")
     private String explanation;
+
+    @Column(nullable = false)
+    private Integer position = 0;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "deck_id", nullable = false)
@@ -47,8 +49,9 @@ public class Flashcard {
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
     }
 
     @PreUpdate
